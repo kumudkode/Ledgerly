@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import {
   AnimatedEntry,
+  AnimatedIconSwap,
   AnimatedMoneyText,
   Card,
   CategoryIcon,
@@ -154,8 +155,10 @@ export default function HomeDashboardScreen() {
             accessibilityRole="button"
             accessibilityLabel={privacyMaskAmounts ? 'Show amounts' : 'Hide amounts'}
           >
-            <Ionicons
-              name={privacyMaskAmounts ? 'eye-off-outline' : 'eye-outline'}
+            <AnimatedIconSwap
+              active={privacyMaskAmounts}
+              from="eye-outline"
+              to="eye-off-outline"
               size={18}
               color={colors.textSecondary}
             />

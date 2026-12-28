@@ -14,5 +14,10 @@ export {
   MonthlyComparisonBarChart,
 } from './Charts';
 export { ToastHost } from './ToastHost';
-export { AnimatedEntry, AnimatedMoneyText, KeyboardModalSheet } from './Motion';
+export {
+  AnimatedEntry,
+  AnimatedIconSwap,
+  AnimatedMoneyText,
+  KeyboardModalSheet,
+} from './Motion';
 export { DemoBanner } from './DemoBanner';

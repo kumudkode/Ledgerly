@@ -13,6 +13,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -20,9 +21,75 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
 import { motion } from '@/theme/tokens';
+
+type IoniconName = keyof typeof Ionicons.glyphMap;
+
+export function AnimatedIconSwap({
+  active,
+  from,
+  to,
+  size,
+  color,
+}: {
+  active: boolean;
+  from: IoniconName;
+  to: IoniconName;
+  size: number;
+  color: string;
+}) {
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(active ? 1 : 0);
+
+  useEffect(() => {
+    const target = active ? 1 : 0;
+    progress.set(
+      reducedMotion
+        ? target
+        : withTiming(target, {
+            duration: motion.duration.micro,
+            easing: Easing.bezier(0.23, 1, 0.32, 1),
+          }),
+    );
+  }, [active, progress, reducedMotion]);
+
+  const fromStyle = useAnimatedStyle(() => {
+    const value = progress.get();
+    return {
+      opacity: 1 - value,
+      transform: [{ scale: 1 - value * 0.05 }],
+    };
+  });
+  const toStyle = useAnimatedStyle(() => {
+    const value = progress.get();
+    return {
+      opacity: value,
+      transform: [{ scale: 0.95 + value * 0.05 }],
+    };
+  });
+
+  return (
+    <View style={{ width: size, height: size }}>
+      <Animated.View
+        accessible={false}
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, styles.iconLayer, fromStyle]}
+      >
+        <Ionicons name={from} size={size} color={color} />
+      </Animated.View>
+      <Animated.View
+        accessible={false}
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, styles.iconLayer, toStyle]}
+      >
+        <Ionicons name={to} size={size} color={color} />
+      </Animated.View>
+    </View>
+  );
+}
 
 /**
  * Subtle one-shot entrance fade + lift respecting system reduced motion.
@@ -191,6 +258,10 @@ export function KeyboardModalSheet({
 }
 
 const styles = StyleSheet.create({
+  iconLayer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   modalFlex: {
     flex: 1,
   },
