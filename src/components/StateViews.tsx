@@ -118,12 +118,13 @@ export function SkeletonBox({ width = '100%', height, borderRadius = 10 }: Skele
 
 interface HeaderBarProps {
   title: string;
+  eyebrow?: string;
   subtitle?: string;
   onBack?: () => void;
   right?: React.ReactNode;
 }
 
-export function HeaderBar({ title, subtitle, onBack, right }: HeaderBarProps) {
+export function HeaderBar({ title, eyebrow, subtitle, onBack, right }: HeaderBarProps) {
   const { colors, typography } = useTheme();
   return (
     <View style={styles.headerRow}>
@@ -147,7 +148,18 @@ export function HeaderBar({ title, subtitle, onBack, right }: HeaderBarProps) {
           </Pressable>
         ) : null}
         <View style={{ flex: 1 }}>
-          <Text style={[typography.screenTitle, { color: colors.textPrimary, fontSize: onBack ? 21 : 26 }]} numberOfLines={1}>
+          {eyebrow ? (
+            <Text style={[typography.caption, { color: colors.textSecondary, marginBottom: 2 }]}>
+              {eyebrow}
+            </Text>
+          ) : null}
+          <Text
+            style={[
+              typography.screenTitle,
+              { color: colors.textPrimary, fontSize: onBack ? 21 : 26 },
+            ]}
+            numberOfLines={2}
+          >
             {title}
           </Text>
           {subtitle ? (
@@ -189,8 +201,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backBtn: {
-    width: 40,
-    height: 40,
+    minWidth: 44,
+    minHeight: 44,
     borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',

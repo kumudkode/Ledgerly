@@ -34,7 +34,7 @@ export function Screen({
   refreshControl,
 }: ScreenProps) {
   const { colors, spacing } = useTheme();
-  const hPad = paddingHorizontal ?? spacing.md;
+  const hPad = paddingHorizontal ?? spacing.lg;
 
   const inner = scroll ? (
     <ScrollView
@@ -46,7 +46,6 @@ export function Screen({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios' && keyboardAvoiding}
       refreshControl={refreshControl as never}
     >
       {children}

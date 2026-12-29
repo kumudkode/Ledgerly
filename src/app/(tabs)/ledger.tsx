@@ -13,6 +13,7 @@ import { useTheme } from '@/theme';
 import {
   Card,
   EmptyState,
+  HeaderBar,
   InputField,
   PeriodSelector,
   Screen,
@@ -144,32 +145,42 @@ export default function MonthlyLedgerScreen() {
     (typeFilter !== 'all' ? 1 : 0) + (accountFilter ? 1 : 0) + (categoryFilter ? 1 : 0);
 
   return (
-    <Screen edges={['top', 'left', 'right']} paddingHorizontal={16}>
-      <View style={styles.header}>
-        <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>Ledger</Text>
-        <Pressable
-          onPress={() => setShowFilters((s) => !s)}
-          style={[
-            styles.filterBtn,
-            {
-              backgroundColor: activeFilterCount > 0 ? colors.accentMuted : colors.surface,
-              borderColor: activeFilterCount > 0 ? colors.accent : colors.borderSubtle,
-              borderRadius: radii.md,
-            },
-          ]}
-        >
-          <Ionicons
-            name="options-outline"
-            size={18}
-            color={activeFilterCount > 0 ? colors.accent : colors.textPrimary}
-          />
-          {activeFilterCount > 0 ? (
-            <Text style={[typography.caption, { color: colors.accent, marginLeft: 4, fontWeight: '700' }]}>
-              {activeFilterCount}
-            </Text>
-          ) : null}
-        </Pressable>
-      </View>
+    <Screen edges={['top', 'left', 'right']}>
+      <HeaderBar
+        title="Ledger"
+        right={
+          <Pressable
+            onPress={() => setShowFilters((s) => !s)}
+            style={[
+              styles.filterBtn,
+              {
+                backgroundColor: activeFilterCount > 0 ? colors.accentMuted : colors.surface,
+                borderColor: activeFilterCount > 0 ? colors.accent : colors.borderSubtle,
+                borderRadius: radii.md,
+              },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Show filters"
+            hitSlop={8}
+          >
+            <Ionicons
+              name="options-outline"
+              size={18}
+              color={activeFilterCount > 0 ? colors.accent : colors.textPrimary}
+            />
+            {activeFilterCount > 0 ? (
+              <Text
+                style={[
+                  typography.caption,
+                  { color: colors.accent, marginLeft: 4, fontWeight: '700' },
+                ]}
+              >
+                {activeFilterCount}
+              </Text>
+            ) : null}
+          </Pressable>
+        }
+      />
 
       <View style={styles.periodBar}>
         <PeriodSelector
@@ -337,7 +348,8 @@ export default function MonthlyLedgerScreen() {
         showsVerticalScrollIndicator={false}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ paddingBottom: 40 }}
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => (
           <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}>
@@ -391,18 +403,12 @@ export default function MonthlyLedgerScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 8,
-    paddingBottom: 12,
-  },
   filterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
+    minHeight: 44,
     borderWidth: 1,
   },
   periodBar: {

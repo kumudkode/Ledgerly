@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/theme';
-import { Button, Card, ProgressBar, Screen } from '@/components';
+import { Button, Card, HeaderBar, ProgressBar, Screen } from '@/components';
 import { useAppStore } from '@/store/appStore';
 import { useToastStore } from '@/store/toastStore';
 import { getJourneySnapshot, recordDailyCheckin } from '@/database/repositories';
@@ -77,19 +77,29 @@ export default function JourneyScreen() {
   const level = snapshot?.levelInfo;
 
   return (
-    <Screen scroll contentContainerStyle={{ paddingTop: 8, paddingBottom: 110 }}>
-      <View style={styles.header}>
-        <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>Journey</Text>
-        <Pressable
-          onPress={() => router.push('/journey/wrapped')}
-          style={[styles.wrappedBtn, { backgroundColor: colors.accentMuted, borderRadius: radii.pill }]}
-        >
-          <Ionicons name="sparkles" size={14} color={colors.accent} />
-          <Text style={[typography.caption, { color: colors.accent, marginLeft: 5, fontWeight: '700' }]}>
-            Wrapped
-          </Text>
-        </Pressable>
-      </View>
+    <Screen scroll contentContainerStyle={{ paddingTop: 8 }}>
+      <HeaderBar
+        title="Journey"
+        right={
+          <Pressable
+            onPress={() => router.push('/journey/wrapped')}
+            style={[
+              styles.wrappedBtn,
+              { backgroundColor: colors.accentMuted, borderRadius: radii.pill },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="View annual journey"
+            hitSlop={8}
+          >
+            <Ionicons name="sparkles" size={14} color={colors.accent} />
+            <Text
+              style={[typography.caption, { color: colors.accent, marginLeft: 5, fontWeight: '700' }]}
+            >
+              Wrapped
+            </Text>
+          </Pressable>
+        }
+      />
 
       {/* Streak & Level Hero */}
       <Card>
@@ -285,17 +295,12 @@ export default function JourneyScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
   wrappedBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 7,
+    minHeight: 44,
   },
   heroTop: {
     flexDirection: 'row',

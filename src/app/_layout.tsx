@@ -55,7 +55,6 @@ function RootContent() {
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
           animation: 'slide_from_right',
-          animationDuration: 240,
         }}
       >
         <Stack.Screen name="index" />
@@ -64,7 +63,13 @@ function RootContent() {
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen
           name="transaction/add"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.85, 1],
+            sheetInitialDetentIndex: 1,
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+          }}
         />
         <Stack.Screen name="transaction/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="categories/index" options={{ animation: 'slide_from_right' }} />
@@ -72,14 +77,26 @@ function RootContent() {
         <Stack.Screen name="accounts/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen
           name="accounts/edit"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.85, 1],
+            sheetInitialDetentIndex: 1,
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+          }}
         />
         <Stack.Screen name="analytics/annual" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="analytics/category/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="budgets/index" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen
           name="budgets/edit"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.85, 1],
+            sheetInitialDetentIndex: 1,
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+          }}
         />
         <Stack.Screen name="journey/mission/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="journey/achievements" options={{ animation: 'slide_from_right' }} />

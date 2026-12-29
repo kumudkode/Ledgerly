@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, usePreventRemove } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/theme';
@@ -61,6 +61,7 @@ export default function AddTransactionScreen() {
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [allowDiscard, setAllowDiscard] = useState(false);
 
   const merchantRef = useRef<InputFieldRef>(null);
   const notesRef = useRef<InputFieldRef>(null);
@@ -68,6 +69,24 @@ export default function AddTransactionScreen() {
   const idempotencyRef = useRef(generateId('tx'));
 
   const currency = user?.currency ?? 'INR';
+  const hasUnsavedChanges =
+    Boolean(amountStr.trim() || merchant.trim() || notes.trim()) ||
+    txType !== 'expense' ||
+    dateStr !== todayStr;
+
+  usePreventRemove(hasUnsavedChanges && !saving && !allowDiscard, ({ repeat }) => {
+    Alert.alert('Discard transaction?', 'Your changes will be lost.', [
+      { text: 'Keep editing', style: 'cancel' },
+      {
+        text: 'Discard',
+        style: 'destructive',
+        onPress: () => {
+          setAllowDiscard(true);
+          repeat();
+        },
+      },
+    ]);
+  });
 
   useEffect(() => {
     let active = true;

@@ -1,131 +1,74 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { Tabs, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Platform } from 'react-native';
+import { useSegments } from 'expo-router';
+import { NativeTabs } from 'expo-router/native-tabs';
 import * as Haptics from 'expo-haptics';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
+
+type TabName = 'home' | 'ledger' | 'insights' | 'journey';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const bottomPad = Math.max(insets.bottom, Platform.OS === 'android' ? 8 : 10);
+  const segments = useSegments();
+  const activeTab = segments[segments.length - 1];
+
+  const tabPressListener = (name: TabName) => ({
+    tabPress: () => {
+      if (activeTab !== name) {
+        Haptics.selectionAsync().catch(() => undefined);
+      }
+    },
+  });
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textTertiary,
-        tabBarStyle: {
-          backgroundColor: colors.tabBar,
-          borderTopColor: colors.borderSubtle,
-          borderTopWidth: 1,
-          height: 62 + bottomPad,
-          paddingBottom: bottomPad,
-          paddingTop: 8,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-          marginTop: 2,
-        },
-      }}
+    <NativeTabs
+      tintColor={colors.accent}
+      iconColor={{ default: colors.textSecondary, selected: colors.accent }}
+      backgroundColor={Platform.OS === 'android' ? colors.surface : undefined}
+      indicatorColor={colors.accentMuted}
+      blurEffect="systemMaterial"
+      labelVisibilityMode="labeled"
     >
-      <Tabs.Screen
+      <NativeTabs.Trigger
         name="home"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={String(color)} />
-          ),
-        }}
-      />
-      <Tabs.Screen
+        listeners={tabPressListener('home')}
+      >
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'house', selected: 'house.fill' }}
+          md={{ default: 'home', selected: 'home_filled' }}
+        />
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger
         name="ledger"
-        options={{
-          title: 'Ledger',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'journal' : 'journal-outline'} size={22} color={String(color)} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="add-placeholder"
-        options={{
-          title: '',
-          tabBarButton: () => (
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
-                router.push('/transaction/add');
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Add transaction"
-              style={({ pressed }) => [
-                styles.fabWrap,
-                { transform: pressed ? [{ scale: 0.94 }] : [] },
-              ]}
-            >
-              <View
-                style={[
-                  styles.fab,
-                  {
-                    backgroundColor: colors.accent,
-                    shadowColor: colors.accent,
-                  },
-                ]}
-              >
-                <Ionicons name="add" size={28} color={colors.accentText} />
-              </View>
-            </Pressable>
-          ),
-        }}
-        listeners={{
-          tabPress: (e) => {
-            e.preventDefault();
-            router.push('/transaction/add');
-          },
-        }}
-      />
-      <Tabs.Screen
+        listeners={tabPressListener('ledger')}
+      >
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'list.bullet.rectangle', selected: 'list.bullet.rectangle.fill' }}
+          md={{ default: 'receipt_long', selected: 'receipt_long' }}
+        />
+        <NativeTabs.Trigger.Label>Ledger</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger
         name="insights"
-        options={{
-          title: 'Insights',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'pie-chart' : 'pie-chart-outline'} size={22} color={String(color)} />
-          ),
-        }}
-      />
-      <Tabs.Screen
+        listeners={tabPressListener('insights')}
+      >
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'chart.pie', selected: 'chart.pie.fill' }}
+          md={{ default: 'pie_chart', selected: 'pie_chart' }}
+        />
+        <NativeTabs.Trigger.Label>Insights</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger
         name="journey"
-        options={{
-          title: 'Journey',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'flame' : 'flame-outline'} size={22} color={String(color)} />
-          ),
-        }}
-      />
-    </Tabs>
+        listeners={tabPressListener('journey')}
+      >
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'flame', selected: 'flame.fill' }}
+          md={{ default: 'local_fire_department', selected: 'local_fire_department' }}
+        />
+        <NativeTabs.Trigger.Label>Journey</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }
-
-const styles = StyleSheet.create({
-  fabWrap: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    top: -12,
-  },
-  fab: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 5,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-  },
-});

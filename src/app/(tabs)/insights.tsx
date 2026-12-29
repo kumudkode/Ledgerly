@@ -9,6 +9,7 @@ import {
   CategoryDonutChart,
   CategoryIcon,
   EmptyState,
+  HeaderBar,
   MonthlyComparisonBarChart,
   PeriodSelector,
   Screen,
@@ -108,29 +109,56 @@ export default function InsightsScreen() {
   }));
 
   return (
-    <Screen scroll contentContainerStyle={{ paddingTop: 8, paddingBottom: 112 }}>
-      <View style={styles.header}>
-        <Text style={[typography.screenTitle, { color: colors.textPrimary }]}>Insights</Text>
-        <View style={styles.headerLinks}>
-          <Pressable
-            onPress={() => router.push('/analytics/annual')}
-            style={[styles.pillBtn, { backgroundColor: colors.surface, borderColor: colors.borderSubtle, borderRadius: radii.pill }]}
-          >
-            <Ionicons name="calendar-outline" size={14} color={colors.accent} />
-            <Text style={[typography.caption, { color: colors.accent, marginLeft: 5, fontWeight: '600' }]}>
-              Yearly
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => router.push('/budgets')}
-            style={[styles.pillBtn, { backgroundColor: colors.surface, borderColor: colors.borderSubtle, borderRadius: radii.pill }]}
-          >
-            <Text style={[typography.caption, { color: colors.textPrimary, fontWeight: '600' }]}>
-              Budgets
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+    <Screen scroll contentContainerStyle={{ paddingTop: 8 }}>
+      <HeaderBar
+        title="Insights"
+        right={
+          <View style={styles.headerLinks}>
+            <Pressable
+              onPress={() => router.push('/analytics/annual')}
+              style={[
+                styles.pillBtn,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.borderSubtle,
+                  borderRadius: radii.pill,
+                },
+              ]}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="View yearly insights"
+            >
+              <Ionicons name="calendar-outline" size={14} color={colors.accent} />
+              <Text
+                style={[
+                  typography.caption,
+                  { color: colors.accent, marginLeft: 5, fontWeight: '600' },
+                ]}
+              >
+                Yearly
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/budgets')}
+              style={[
+                styles.pillBtn,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.borderSubtle,
+                  borderRadius: radii.pill,
+                },
+              ]}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Open budgets"
+            >
+              <Text style={[typography.caption, { color: colors.textPrimary, fontWeight: '600' }]}>
+                Budgets
+              </Text>
+            </Pressable>
+          </View>
+        }
+      />
 
       <PeriodSelector
         period={selectedPeriod}
@@ -349,12 +377,6 @@ export default function InsightsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
   headerLinks: {
     flexDirection: 'row',
     gap: 8,
@@ -364,6 +386,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 7,
+    minHeight: 44,
     borderWidth: 1,
   },
   insightRow: {

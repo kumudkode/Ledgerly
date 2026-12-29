@@ -10,6 +10,7 @@ import {
   Card,
   CategoryIcon,
   EmptyState,
+  HeaderBar,
   PeriodSelector,
   ProgressBar,
   Screen,
@@ -125,7 +126,7 @@ export default function HomeDashboardScreen() {
   return (
     <Screen
       scroll
-      contentContainerStyle={{ paddingTop: 10, paddingBottom: 112 }}
+      contentContainerStyle={{ paddingTop: 10 }}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -134,46 +135,45 @@ export default function HomeDashboardScreen() {
         />
       }
     >
-      {/* Top Bar */}
-      <View style={styles.topRow}>
-        <View style={{ flex: 1, marginRight: 8 }}>
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>
-            {getGreeting()}
-          </Text>
-          <Text
-            style={[typography.screenTitle, { color: colors.textPrimary, fontSize: 22 }]}
-            numberOfLines={1}
-          >
-            {user?.displayName ?? 'Ledgerly'}
-          </Text>
-        </View>
+      <HeaderBar
+        eyebrow={getGreeting()}
+        title={user?.displayName ?? 'Ledgerly'}
+        right={
+          <View style={styles.topActions}>
+            <Pressable
+              onPress={togglePrivacyMask}
+              style={[
+                styles.iconBtn,
+                { backgroundColor: colors.surface, borderColor: colors.borderSubtle },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={privacyMaskAmounts ? 'Show amounts' : 'Hide amounts'}
+              hitSlop={8}
+            >
+              <AnimatedIconSwap
+                active={privacyMaskAmounts}
+                from="eye-outline"
+                to="eye-off-outline"
+                size={18}
+                color={colors.textSecondary}
+              />
+            </Pressable>
 
-        <View style={styles.topActions}>
-          <Pressable
-            onPress={togglePrivacyMask}
-            style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}
-            accessibilityRole="button"
-            accessibilityLabel={privacyMaskAmounts ? 'Show amounts' : 'Hide amounts'}
-          >
-            <AnimatedIconSwap
-              active={privacyMaskAmounts}
-              from="eye-outline"
-              to="eye-off-outline"
-              size={18}
-              color={colors.textSecondary}
-            />
-          </Pressable>
-
-          <Pressable
-            onPress={() => router.push('/settings')}
-            style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}
-            accessibilityRole="button"
-            accessibilityLabel="Settings and profile"
-          >
-            <Ionicons name="person-outline" size={18} color={colors.textPrimary} />
-          </Pressable>
-        </View>
-      </View>
+            <Pressable
+              onPress={() => router.push('/settings')}
+              style={[
+                styles.iconBtn,
+                { backgroundColor: colors.surface, borderColor: colors.borderSubtle },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Settings and profile"
+              hitSlop={8}
+            >
+              <Ionicons name="person-outline" size={18} color={colors.textPrimary} />
+            </Pressable>
+          </View>
+        }
+      />
 
       {/* Month selector */}
       <PeriodSelector
@@ -487,20 +487,14 @@ function QuickTile({
 }
 
 const styles = StyleSheet.create({
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
   topActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
   iconBtn: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',

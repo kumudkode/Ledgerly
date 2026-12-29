@@ -12,6 +12,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -21,12 +22,19 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
 import { motion } from '@/theme/tokens';
 
 type IoniconName = keyof typeof Ionicons.glyphMap;
+
+function projectDismissalVelocity(velocity: number) {
+  'worklet';
+  const decelerationRate = 0.998;
+  return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate);
+}
 
 export function AnimatedIconSwap({
   active,
@@ -204,12 +212,72 @@ export function KeyboardModalSheet({
 }) {
   const { colors, typography, radii } = useTheme();
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
+  const sheetHeight = useSharedValue(0);
+  const dragOrigin = useSharedValue(0);
+  const translateY = useSharedValue(0);
+
+  const pan = usePanGesture({
+    enabled: visible,
+    activeOffsetY: 10,
+    onActivate: () => {
+      'worklet';
+      dragOrigin.set(translateY.get());
+    },
+    onUpdate: (event) => {
+      'worklet';
+      translateY.set(Math.max(0, dragOrigin.get() + event.translationY));
+    },
+    onDeactivate: (event) => {
+      'worklet';
+      const height = sheetHeight.get();
+      const projectedY = translateY.get() + projectDismissalVelocity(event.velocityY);
+
+      if (event.canceled) {
+        translateY.set(
+          reducedMotion
+            ? 0
+            : withSpring(0, {
+                duration: 400,
+                dampingRatio: 0.8,
+                velocity: event.velocityY,
+              }),
+        );
+        return;
+      }
+
+      if (projectedY > height * 0.4) {
+        scheduleOnRN(onClose);
+        return;
+      }
+
+      translateY.set(
+        reducedMotion
+          ? 0
+          : withSpring(0, {
+              duration: 400,
+              dampingRatio: 0.8,
+              velocity: event.velocityY,
+            }),
+      );
+    },
+  });
+
+  const sheetAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.get() }],
+  }));
+
+  useEffect(() => {
+    if (visible) {
+      translateY.set(0);
+    }
+  }, [translateY, visible]);
 
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={reducedMotion ? 'none' : 'slide'}
       statusBarTranslucent
       onRequestClose={onClose}
     >
@@ -220,9 +288,11 @@ export function KeyboardModalSheet({
       >
         <View style={[styles.backdrop, { backgroundColor: colors.overlay }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Dismiss dialog" />
-          <View
+          <Animated.View
+            onLayout={(event) => sheetHeight.set(event.nativeEvent.layout.height)}
             style={[
               styles.sheet,
+              sheetAnimatedStyle,
               {
                 backgroundColor: colors.surface,
                 borderColor: colors.border,
@@ -232,7 +302,16 @@ export function KeyboardModalSheet({
               },
             ]}
           >
-            <View style={[styles.grabber, { backgroundColor: colors.border }]} />
+            <GestureDetector gesture={pan}>
+              <View
+                style={styles.sheetDragArea}
+                accessible
+                accessibilityLabel="Drag down to dismiss"
+                accessibilityHint="Closes this sheet"
+              >
+                <View style={[styles.grabber, { backgroundColor: colors.border }]} />
+              </View>
+            </GestureDetector>
             <Text style={[typography.sectionTitle, { color: colors.textPrimary }]}>
               {title}
             </Text>
@@ -250,7 +329,7 @@ export function KeyboardModalSheet({
             >
               {children}
             </ScrollView>
-          </View>
+          </Animated.View>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -277,12 +356,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 10,
   },
+  sheetDragArea: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   grabber: {
     width: 38,
     height: 4,
     borderRadius: 2,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   sheetScroll: {
     paddingTop: 14,
